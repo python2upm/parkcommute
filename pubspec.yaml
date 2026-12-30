@@ -1,0 +1,12 @@
+name: parkcommute
+description: MRT parking availability and 10-minute reservation MVP
+publish_to: none
+environment:
+  sdk: ^3.6.0
+dependencies:
+  flutter: {sdk: flutter}
+  firebase_core: ^4.0.0
+  firebase_auth: ^6.0.0
+  cloud_firestore: ^6.0.0
+flutter:
+  uses-material-design: true

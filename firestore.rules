@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function member() {
+    return request.auth != null
+    && exists(/databases/$(db)/documents/allowed/$(request.auth.uid));
+    }
+
+    match /users/{uid} {
+      allow read, write: if request.auth.uid == uid;
+    }
+    match /stations/{id} {
+      allow read: if member() && request.auth != null;
+      // DEMO ONLY: any signed-in user may seed and simulate.
+      allow create, update: if member() && request.auth != null
+        && request.resource.data.availableSlots is int
+        && request.resource.data.availableSlots >= 0
+        && request.resource.data.availableSlots <= request.resource.data.totalSlots;
+    }
+    match /reservations/{id} {
+      function userPath() {
+        return /databases/$(db)/documents/users/$(request.auth.uid);
+      }
+      allow read: if member() && request.auth.uid == resource.data.userId;
+      allow create: if member() && request.auth.uid == request.resource.data.userId
+        && request.resource.data.status == 'active'
+        && request.resource.data.expiresAt <= request.time + duration.value(11, 'm')
+        && (!exists(userPath())
+            || get(userPath()).data.get('activeReservationId', null) == null)
+        && getAfter(userPath()).data.activeReservationId == id;
+      allow update: if member() && request.auth.uid == resource.data.userId
+        && resource.data.status == 'active'
+        && request.resource.data.status in ['checked_in', 'expired', 'cancelled']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+    }
+  }
+}
