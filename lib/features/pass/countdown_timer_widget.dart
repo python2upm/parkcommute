@@ -40,8 +40,24 @@ class _CountdownState extends State<CountdownTimerWidget> {
     var left = widget.expiresAt.difference(DateTime.now());
     if (left.isNegative) left = Duration.zero;
     final secs = (left.inSeconds % 60).toString().padLeft(2, '0');
-    return Text('${left.inMinutes}:$secs',
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.displayLarge);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Center(
+        child: SizedBox.square(
+          dimension: 220,
+          child: Stack(fit: StackFit.expand, children: [
+            CircularProgressIndicator(
+                value: (left.inSeconds / 600).clamp(0.0, 1.0),
+                strokeWidth: 14,
+                strokeCap: StrokeCap.round,
+                backgroundColor:
+                    Theme.of(context).colorScheme.surfaceContainerHighest),
+            Center(
+                child: Text('${left.inMinutes}:$secs',
+                    style: Theme.of(context).textTheme.displayMedium)),
+          ]),
+        ),
+      ),
+    );
   }
 }

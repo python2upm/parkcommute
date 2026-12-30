@@ -23,6 +23,7 @@ class SimulationSheet extends StatelessWidget {
   /// Creates sample stations (made-up capacities). Skips existing ones.
   Future<void> _seed() async {
     const data = [
+      ['upm', 'UPM', 'Putrajaya Line', 'park-and-ride', 25],
       ['kajang', 'Kajang', 'Kajang Line', 'park-and-ride', 40],
       ['sungai-jernih', 'Sungai Jernih', 'Kajang Line', 'open-air', 20],
       ['kwasa', 'Kwasa Damansara', 'Putrajaya Line', 'park-and-ride', 30],

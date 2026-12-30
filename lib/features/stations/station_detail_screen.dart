@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../app/theme.dart';
 import '../../models/models.dart';
 import '../../services/parking_service.dart';
-import 'stations_list_screen.dart';
 
 class StationDetailScreen extends StatefulWidget {
   const StationDetailScreen(
@@ -22,8 +23,11 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
     var message = 'Bay held for 10 minutes. See My Pass.';
     try {
       await service.reserve(widget.uid, widget.stationId);
+      HapticFeedback.mediumImpact();
     } catch (e) {
-      message = '$e';
+      message = '$e'.contains('permission-denied')
+          ? 'Your account is not approved yet.'
+          : '$e';
     }
     if (!mounted) return;
     setState(() => busy = false);
@@ -44,25 +48,69 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
               }
               final st = s.data!;
               final holding = u.data!.activeReservationId != null;
-              return ListView(padding: const EdgeInsets.all(24), children: [
-                Text(st.name,
-                    style: Theme.of(context).textTheme.headlineMedium),
-                Text('${st.line}, ${st.lotType} lot'),
-                const SizedBox(height: 16),
-                Text('${st.available} / ${st.total}',
-                    style: Theme.of(context).textTheme.displayMedium),
-                const Text('bays free'),
-                Align(alignment: Alignment.centerLeft, child: statusBadge(st)),
-                const ListTile(
-                    leading: Icon(Icons.sensor_door),
-                    title: Text('Entry gate: online (simulated)')),
-                FilledButton(
-                  onPressed:
-                      busy || holding || st.available <= 0 ? null : reserve,
-                  child: const Text('Reserve Spot (10-Min Hold)'),
+              final theme = Theme.of(context);
+              return SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(children: [
+                    Expanded(
+                      child: ListView(children: [
+                        Text(st.name, style: theme.textTheme.headlineMedium),
+                        Text(st.line,
+                            style: TextStyle(color: lineColor(st.line))),
+                        const SizedBox(height: 32),
+                        Center(
+                          child: SizedBox.square(
+                            dimension: 210,
+                            child: Stack(fit: StackFit.expand, children: [
+                              CircularProgressIndicator(
+                                  value: st.total == 0
+                                      ? 0
+                                      : st.available / st.total,
+                                  strokeWidth: 12,
+                                  strokeCap: StrokeCap.round,
+                                  backgroundColor: theme
+                                      .colorScheme.surfaceContainerHighest),
+                              Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text('${st.available}',
+                                        style: theme.textTheme.displayLarge),
+                                    Text('of ${st.total} bays free'),
+                                  ]),
+                            ]),
+                          ),
+                        ),
+                        const SizedBox(height: 32),
+                        Card(
+                          child: Column(children: [
+                            ListTile(
+                                leading: const Icon(Icons.local_parking),
+                                title: const Text('Lot type'),
+                                trailing: Text(st.lotType)),
+                            const ListTile(
+                                leading: Icon(Icons.sensor_door_outlined),
+                                title: Text('Entry gate'),
+                                trailing: Text('Online (simulated)')),
+                          ]),
+                        ),
+                      ]),
+                    ),
+                    FilledButton(
+                      onPressed: busy || holding || st.available <= 0
+                          ? null
+                          : reserve,
+                      child: Text(busy
+                          ? 'Reserving...'
+                          : holding
+                              ? 'You already have an active pass'
+                              : st.available <= 0
+                                  ? 'Lot is full'
+                                  : 'Reserve Spot (10-Min Hold)'),
+                    ),
+                  ]),
                 ),
-                if (holding) const Text('You already have an active pass.'),
-              ]);
+              );
             },
           ),
         ),
