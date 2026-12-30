@@ -10,19 +10,38 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell>
+    with SingleTickerProviderStateMixin {
   int tab = 0;
+  late final fade = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 220), value: 1);
+
+  void go(int i) {
+    if (i == tab) return;
+    setState(() => tab = i);
+    fade.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    fade.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         // IndexedStack keeps the pass timer running on every tab.
-        body: IndexedStack(index: tab, children: [
+        body: FadeTransition(
+            opacity: fade,
+            child: IndexedStack(index: tab, children: [
+
           StationsListScreen(uid: widget.uid),
-          ActivePassScreen(uid: widget.uid),
+          ActivePassScreen(uid: widget.uid, onFindStation: () => go(0)),
           ProfileScreen(uid: widget.uid),
-        ]),
+        ])),
         bottomNavigationBar: NavigationBar(
           selectedIndex: tab,
-          onDestinationSelected: (i) => setState(() => tab = i),
+          onDestinationSelected: go,
           destinations: const [
             NavigationDestination(icon: Icon(Icons.local_parking), label: 'Stations'),
             NavigationDestination(icon: Icon(Icons.confirmation_number), label: 'My Pass'),

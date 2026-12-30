@@ -10,15 +10,19 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Profile')),
-        body: ListView(children: [
-          ListTile(
-              title: Text(FirebaseAuth.instance.currentUser?.email ?? '')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          const CircleAvatar(radius: 40, child: Icon(Icons.person, size: 40)),
+          const SizedBox(height: 16),
+          Card(child: ListTile(
+              leading: const Icon(Icons.mail_outline),
+              title: Text(FirebaseAuth.instance.currentUser?.email ?? ''))),
           StreamBuilder<AppUser>(
             stream: ParkingService().user(uid),
-            builder: (_, s) => ListTile(
+            builder: (_, s) => Card(child: ListTile(
+                leading: const Icon(Icons.directions_car_outlined),
                 title: const Text('Vehicle plate'),
                 subtitle: Text(
-                    (s.data?.plate ?? '').isEmpty ? 'Not set' : s.data!.plate)),
+                    (s.data?.plate ?? '').isEmpty ? 'Not set' : s.data!.plate))),
           ),
           TextButton(
               onPressed: AuthService().signOut, child: const Text('Sign out')),

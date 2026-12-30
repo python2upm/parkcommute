@@ -39,37 +39,62 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: ListView(padding: const EdgeInsets.all(24), children: [
-            const SizedBox(height: 48),
-            Text('ParkCommute', style: Theme.of(context).textTheme.displaySmall),
-            const Text('Hold an MRT parking bay before you arrive.'),
-            const SizedBox(height: 24),
-            TextField(
-                controller: email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email')),
-            TextField(
-                controller: password,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'Password')),
-            if (registering)
-              TextField(
-                  controller: plate,
-                  decoration: const InputDecoration(
-                      labelText: 'Vehicle plate (optional)',
-                      helperText: 'For future LPR / Touch \'n Go gate sync')),
-            const SizedBox(height: 24),
-            FilledButton(
-                onPressed: busy ? null : submit,
-                child: Text(registering ? 'Create account' : 'Sign in')),
-            TextButton(
-                onPressed: () => setState(() => registering = !registering),
-                child: Text(registering
-                    ? 'I already have an account'
-                    : 'Create a new account')),
-          ]),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const gap = SizedBox(height: 12);
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.all(24),
+                children: [
+                  Icon(Icons.local_parking_rounded,
+                      size: 72, color: theme.colorScheme.primary),
+                  Text('ParkCommute',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineLarge),
+                  const Text('Hold an MRT parking bay before you arrive.',
+                      textAlign: TextAlign.center),
+                  const SizedBox(height: 32),
+                  TextField(
+                      controller: email,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                          labelText: 'Email',
+                          prefixIcon: Icon(Icons.mail_outline))),
+                  gap,
+                  TextField(
+                      controller: password,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                          labelText: 'Password',
+                          prefixIcon: Icon(Icons.lock_outline))),
+                  if (registering) ...[
+                    gap,
+                    TextField(
+                        controller: plate,
+                        decoration: const InputDecoration(
+                            labelText: 'Vehicle plate (optional)',
+                            helperText: "For future LPR / Touch 'n Go gate sync",
+                            prefixIcon: Icon(Icons.directions_car_outlined))),
+                  ],
+                  const SizedBox(height: 24),
+                  FilledButton(
+                      onPressed: busy ? null : submit,
+                      child: Text(registering ? 'Create account' : 'Sign in')),
+                  TextButton(
+                      onPressed: () =>
+                          setState(() => registering = !registering),
+                      child: Text(registering
+                          ? 'I already have an account'
+                          : 'Create a new account')),
+                ]),
+          ),
         ),
-      );
+      ),
+    );
+  }
 }
